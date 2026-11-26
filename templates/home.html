@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-2">Dashboard</h1>
+  <p class="text-slate-500">Your portfolio will appear here.</p>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-3">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <p class="text-sm text-slate-500">Total investment</p>
+      <p class="text-2xl font-semibold mt-1">0.00</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <p class="text-sm text-slate-500">Current value</p>
+      <p class="text-2xl font-semibold mt-1">0.00</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <p class="text-sm text-slate-500">Profit / Loss</p>
+      <p class="text-2xl font-semibold mt-1 text-emerald-600">0.00</p>
+    </div>
+  </div>
+{% endblock %}

@@ -22,5 +22,13 @@ services:
       db:
         condition: service_healthy
 
+  tailwind:
+    image: node:22-alpine
+    user: "1000:1000"
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install && npx @tailwindcss/cli -i ./static/src/input.css -o ./static/css/output.css --watch=always"
+
 volumes:
   postgres_data:
