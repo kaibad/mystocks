@@ -1,21 +1,66 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <h1 class="text-2xl font-semibold mb-2">Dashboard</h1>
-  <p class="text-slate-500">Your portfolio will appear here.</p>
+  <h1 class="text-2xl font-semibold mb-6">Dashboard</h1>
 
-  <div class="mt-6 grid gap-4 sm:grid-cols-3">
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div class="bg-white rounded-xl border border-slate-200 p-5">
       <p class="text-sm text-slate-500">Total investment</p>
-      <p class="text-2xl font-semibold mt-1">0.00</p>
+      <p class="text-2xl font-semibold mt-1">{{ totals.investment|floatformat:"2g" }}</p>
     </div>
     <div class="bg-white rounded-xl border border-slate-200 p-5">
       <p class="text-sm text-slate-500">Current value</p>
-      <p class="text-2xl font-semibold mt-1">0.00</p>
+      <p class="text-2xl font-semibold mt-1">{{ totals.value|floatformat:"2g" }}</p>
     </div>
     <div class="bg-white rounded-xl border border-slate-200 p-5">
-      <p class="text-sm text-slate-500">Profit / Loss</p>
-      <p class="text-2xl font-semibold mt-1 text-emerald-600">0.00</p>
+      <p class="text-sm text-slate-500">Unrealized profit / loss</p>
+      <p class="text-2xl font-semibold mt-1 {% if totals.profit >= 0 %}text-emerald-600{% else %}text-red-600{% endif %}">
+        {{ totals.profit|floatformat:"2g" }}
+      </p>
     </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <p class="text-sm text-slate-500">Realized profit / loss</p>
+      <p class="text-2xl font-semibold mt-1 {% if totals.realized >= 0 %}text-emerald-600{% else %}text-red-600{% endif %}">
+        {{ totals.realized|floatformat:"2g" }}
+      </p>
+    </div>
+  </div>
+
+  <h2 class="text-lg font-semibold mt-10 mb-3">Holdings</h2>
+  <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-slate-500 text-left">
+        <tr>
+          <th class="px-4 py-3">Stock</th>
+          <th class="px-4 py-3 text-right">Units</th>
+          <th class="px-4 py-3 text-right">Avg cost</th>
+          <th class="px-4 py-3 text-right">Investment</th>
+          <th class="px-4 py-3 text-right">LTP</th>
+          <th class="px-4 py-3 text-right">Value</th>
+          <th class="px-4 py-3 text-right">P/L</th>
+          <th class="px-4 py-3 text-right">P/L %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in holdings %}
+        <tr class="border-t border-slate-100">
+          <td class="px-4 py-3 font-medium">{{ h.stock.symbol }}</td>
+          <td class="px-4 py-3 text-right">{{ h.units }}</td>
+          <td class="px-4 py-3 text-right">{{ h.avg_cost|floatformat:2 }}</td>
+          <td class="px-4 py-3 text-right">{{ h.investment|floatformat:"2g" }}</td>
+          {% if h.ltp %}
+            <td class="px-4 py-3 text-right">{{ h.ltp|floatformat:2 }}</td>
+            <td class="px-4 py-3 text-right">{{ h.value|floatformat:"2g" }}</td>
+            <td class="px-4 py-3 text-right {% if h.profit >= 0 %}text-emerald-600{% else %}text-red-600{% endif %}">{{ h.profit|floatformat:"2g" }}</td>
+            <td class="px-4 py-3 text-right {% if h.profit >= 0 %}text-emerald-600{% else %}text-red-600{% endif %}">{{ h.profit_pct|floatformat:2 }}%</td>
+          {% else %}
+            <td class="px-4 py-3 text-right text-slate-400" colspan="4">No price yet</td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">No holdings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
 {% endblock %}
