@@ -50,6 +50,26 @@ def stock_detail(request, symbol, price_id=None):
         previous_close = p.close
     prices.reverse()  # newest first
 
+
+    chart_payload = {
+        "today": timezone.localdate(),
+        "selected": editing.date if editing else None,
+        "prices": [
+            {
+                "date": p.date,
+                "open": p.open,
+                "high": p.high,
+                "low": p.low,
+                "close": p.close,
+                "ltp": p.ltp,
+                "volume": p.volume,
+                "change": p.change,
+                "change_pct": p.change_pct,
+            }
+            for p in prices
+        ],
+    }
+
     return render(
         request,
         "stocks/detail.html",
@@ -59,5 +79,6 @@ def stock_detail(request, symbol, price_id=None):
             "prices": prices,
             "latest": prices[0] if prices else None,
             "editing": editing,
+            "chart_payload": chart_payload,
         },
     )
