@@ -44,7 +44,7 @@
       <tbody>
         {% for h in holdings %}
         <tr class="border-t border-slate-100">
-          <td class="px-4 py-3 font-medium">{{ h.stock.symbol }}</td>
+          <td class="px-4 py-3 font-medium"><a href="{% url 'stock-detail' h.stock.symbol %}" class="text-emerald-700 hover:underline">{{ h.stock.symbol }}</a></td>
           <td class="px-4 py-3 text-right">{{ h.units }}</td>
           <td class="px-4 py-3 text-right">{{ h.avg_cost|floatformat:2 }}</td>
           <td class="px-4 py-3 text-right">{{ h.investment|floatformat:"2g" }}</td>

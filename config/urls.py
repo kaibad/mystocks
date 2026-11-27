@@ -1,9 +1,10 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path,include
 
 from apps.portfolio.views import dashboard
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", dashboard, name="home"),
+    path("", include("apps.stocks.urls")),
 ]

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ stock.symbol }}{% endblock %}
+
+{% block content %}
+  <div class="flex items-baseline justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-semibold">{{ stock.symbol }}</h1>
+      <p class="text-slate-500">{{ stock.name }} &middot; {{ stock.sector }}</p>
+    </div>
+    {% if latest %}
+    <div class="text-right">
+      <p class="text-sm text-slate-500">Latest LTP ({{ latest.date }})</p>
+      <p class="text-2xl font-semibold">{{ latest.ltp|floatformat:2 }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <h2 class="font-semibold mb-4">{% if editing %}Edit this day{% else %}Add or update a day{% endif %}</h2>
+    <form method="post" class="grid gap-4 sm:grid-cols-4 lg:grid-cols-8 items-start">
+      {% csrf_token %}
+      {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-slate-500 mb-1">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      <div class="self-end flex gap-2">
+        <button type="submit" class="w-full rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700">{% if editing %}Update{% else %}Save{% endif %}</button>
+        {% if editing %}<a href="{% url 'stock-detail' stock.symbol %}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Cancel</a>{% endif %}
+      </div>
+    </form>
+    {% for error in form.non_field_errors %}
+      <p class="text-sm text-red-600 mt-3">{{ error }}</p>
+    {% endfor %}
+    <p class="text-xs text-slate-400 mt-3">Saving a date that already exists updates that day.</p>
+  </div>
+
+  <h2 class="text-lg font-semibold mt-10 mb-3">History</h2>
+  <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 text-slate-500 text-left">
+        <tr>
+          <th class="px-4 py-3">Date</th>
+          <th class="px-4 py-3 text-right">Open</th>
+          <th class="px-4 py-3 text-right">High</th>
+          <th class="px-4 py-3 text-right">Low</th>
+          <th class="px-4 py-3 text-right">Close</th>
+          <th class="px-4 py-3 text-right">LTP</th>
+          <th class="px-4 py-3 text-right">Change</th>
+          <th class="px-4 py-3 text-right">Volume</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in prices %}
+        <tr class="border-t border-slate-100 {% if editing and editing.pk == p.pk %}bg-amber-50{% endif %}">
+          <td class="px-4 py-3 font-medium">{{ p.date }}</td>
+          <td class="px-4 py-3 text-right">{{ p.open|floatformat:2 }}</td>
+          <td class="px-4 py-3 text-right">{{ p.high|floatformat:2 }}</td>
+          <td class="px-4 py-3 text-right">{{ p.low|floatformat:2 }}</td>
+          <td class="px-4 py-3 text-right">{{ p.close|floatformat:2 }}</td>
+          <td class="px-4 py-3 text-right">{{ p.ltp|floatformat:2 }}</td>
+          <td class="px-4 py-3 text-right {% if p.change is not None %}{% if p.change >= 0 %}text-emerald-600{% else %}text-red-600{% endif %}{% endif %}">
+            {% if p.change is not None %}{{ p.change|floatformat:2 }} ({{ p.change_pct|floatformat:2 }}%){% else %}-{% endif %}
+          </td>
+         <td class="px-4 py-3 text-right">{{ p.volume|default_if_none:"-" }}</td>
+          <td class="px-4 py-3 text-right"><a href="{% url 'price-edit' stock.symbol p.id %}" class="text-emerald-700 hover:underline">Edit</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="px-4 py-6 text-center text-slate-400">No daily data yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
