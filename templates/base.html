@@ -12,9 +12,9 @@
   <header class="bg-white border-b border-slate-200">
     <nav class="max-w-6xl mx-auto px-4 h-14 flex items-center gap-6">
       <a href="/" class="font-bold text-lg text-emerald-700">My Stocks</a>
-      <a href="#" class="text-slate-600 hover:text-slate-900">Portfolio</a>
+      <a href="{% url 'home' %}" class="text-slate-600 hover:text-slate-900">Portfolio</a>
       <a href="#" class="text-slate-600 hover:text-slate-900">Watchlist</a>
-      <a href="#" class="text-slate-600 hover:text-slate-900">Transactions</a>
+      <a href="{% url 'transactions' %}" class="text-slate-600 hover:text-slate-900">Transactions</a>
     </nav>
   </header>
 

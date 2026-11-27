@@ -7,4 +7,5 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", dashboard, name="home"),
     path("", include("apps.stocks.urls")),
+    path("", include("apps.portfolio.urls")),
 ]

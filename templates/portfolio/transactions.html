@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+    <h1 class="text-2xl font-semibold">Transactions</h1>
+    <form method="get" class="flex gap-2">
+      <select name="stock" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+        <option value="">All stocks</option>
+        {% for s in symbols %}
+        <option value="{{ s.symbol }}" {% if s.symbol == symbol %}selected{% endif %}>{{ s.symbol }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50">Filter</button>
+    </form>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-[7fr_3fr]">
+
+    <div class="min-w-0 lg:col-start-1 lg:row-start-1 order-2 lg:order-none">
+      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-500 text-left">
+            <tr>
+              <th class="px-3 py-3">Date</th>
+              <th class="px-3 py-3">Stock</th>
+              <th class="px-3 py-3">Type</th>
+              <th class="px-3 py-3 text-right">Qty</th>
+              <th class="px-3 py-3 text-right hidden md:table-cell">Price</th>
+              <th class="px-3 py-3 text-right hidden md:table-cell">Charges</th>
+              <th class="px-3 py-3 text-right hidden md:table-cell">CGT</th>
+              <th class="px-3 py-3 text-right">Net amount</th>
+              <th class="px-3 py-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in rows %}
+            <tr class="border-t border-slate-100 {% if editing and editing.pk == t.pk %}bg-amber-50{% endif %}">
+              <td class="px-3 py-3 whitespace-nowrap">{{ t.date }}</td>
+              <td class="px-3 py-3 font-medium"><a href="{% url 'stock-detail' t.stock.symbol %}" class="text-emerald-700 hover:underline">{{ t.stock.symbol }}</a></td>
+              <td class="px-3 py-3">
+                <span class="rounded px-2 py-0.5 text-xs font-medium {% if t.type == 'SELL' %}bg-red-50 text-red-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">{{ t.get_type_display }}</span>
+              </td>
+              <td class="px-3 py-3 text-right">{{ t.quantity }}</td>
+              <td class="px-3 py-3 text-right hidden md:table-cell">{{ t.price|floatformat:2 }}</td>
+              <td class="px-3 py-3 text-right hidden md:table-cell">{{ t.total_charges|floatformat:2 }}</td>
+              <td class="px-3 py-3 text-right hidden md:table-cell">{{ t.cgt|floatformat:2 }}</td>
+              <td class="px-3 py-3 text-right font-medium">{{ t.net_amount|floatformat:"2g" }}</td>
+              <td class="px-3 py-3 text-right"><a href="{% url 'transaction-edit' t.id %}" class="text-emerald-700 hover:underline px-2 py-1">Edit</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="px-3 py-6 text-center text-slate-400">No transactions yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-slate-400 mt-3">Net amount is what you paid for a buy, and what you received for a sell, after all charges and CGT.</p>
+    </div>
+
+    <div class="lg:col-start-2 lg:row-start-1 lg:self-start bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
+      <h2 class="font-semibold mb-4">{% if editing %}Edit transaction{% else %}Add transaction{% endif %}</h2>
+      <form method="post" class="grid grid-cols-2 gap-3 items-start">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="{% if field.field.wide %}col-span-2{% endif %}">
+          <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-slate-500 mb-1">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+        {% for error in form.non_field_errors %}
+          <p class="col-span-2 text-sm text-red-600">{{ error }}</p>
+        {% endfor %}
+        <div class="col-span-2 flex gap-2 mt-1">
+          <button type="submit" class="flex-1 rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-emerald-700">{% if editing %}Update{% else %}Save{% endif %}</button>
+          {% if editing %}<a href="{% url 'transactions' %}" class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50">Cancel</a>{% endif %}
+        </div>
+      </form>
+      <p class="text-xs text-slate-400 mt-3">Copy the charges from your broker bill, per company line. Leave bill fields empty for IPO or bonus shares.</p>
+    </div>
+
+  </div>
+{% endblock %}

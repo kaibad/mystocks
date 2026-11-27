@@ -71,3 +71,16 @@ def calculate_holdings(user):
     totals["profit"] = totals["value"] - totals["priced_cost"]
     holdings.sort(key=lambda h: h["stock"].symbol)
     return holdings, totals
+
+
+def units_held(user, stock, exclude_pk=None):
+    """Units of a stock currently held, optionally ignoring one transaction (when editing it)."""
+    qs = Transaction.objects.filter(user=user, stock=stock)
+    if exclude_pk:
+        qs = qs.exclude(pk=exclude_pk)
+    total = 0
+    for t in qs:
+        total += -t.quantity if t.type == Transaction.Type.SELL else t.quantity
+    return total
+
+
