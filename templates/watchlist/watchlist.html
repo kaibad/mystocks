@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Watchlist{% endblock %}
+
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-6">Watchlist</h1>
+
+  <div class="grid gap-6 lg:grid-cols-[7fr_3fr]">
+
+    <div class="min-w-0 lg:col-start-1 lg:row-start-1 order-2 lg:order-none">
+      <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-500 text-left">
+            <tr>
+              <th class="px-3 py-3">Stock</th>
+              <th class="px-3 py-3 text-right">LTP</th>
+              <th class="px-3 py-3 text-right">Target</th>
+              <th class="px-3 py-3 hidden sm:table-cell">52-week range</th>
+              <th class="px-3 py-3 text-right hidden md:table-cell">From high</th>
+              <th class="px-3 py-3 text-right hidden md:table-cell">EPS</th>
+              <th class="px-3 py-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr class="border-t border-slate-100 {% if editing and editing.pk == r.item.pk %}bg-amber-50{% endif %}">
+              <td class="px-3 py-3">
+                <a href="{% url 'stock-detail' r.item.stock.symbol %}" class="font-medium text-emerald-700 hover:underline">{{ r.item.stock.symbol }}</a>
+                <div class="text-xs text-slate-500">{{ r.item.stock.sector }}</div>
+
+              </td>
+              <td class="px-3 py-3 text-right">{% if r.ltp %}{{ r.ltp|floatformat:2 }}{% else %}-{% endif %}</td>
+              <td class="px-3 py-3 text-right whitespace-nowrap">
+                {% if r.item.target_buy_price %}
+                  {{ r.item.target_buy_price|floatformat:2 }}
+                  {% if r.vs_target is not None %}
+                    {% if r.vs_target <= 0 %}
+                      <div class="text-xs text-emerald-600">At or below target</div>
+                    {% else %}
+                      <div class="text-xs text-slate-500">{{ r.vs_target|floatformat:1 }}% above</div>
+                    {% endif %}
+                  {% endif %}
+                {% else %}-{% endif %}
+              </td>
+              <td class="px-3 py-3 hidden sm:table-cell min-w-[9rem]">
+                {% if r.item.week52_low and r.item.week52_high %}
+                  <div class="flex justify-between text-xs text-slate-500">
+                    <span>{{ r.item.week52_low|floatformat:2 }}</span>
+                    <span>{{ r.item.week52_high|floatformat:2 }}</span>
+                  </div>
+                  {% if r.range_pos is not None %}
+                  <div class="relative h-1.5 rounded bg-slate-200 mt-1.5">
+                    <div class="absolute top-1/2 -translate-y-1/2 h-3 w-1 rounded bg-emerald-600" style="left: {{ r.range_pos|floatformat:0 }}%"></div>
+                  </div>
+                  {% endif %}
+                {% else %}-{% endif %}
+              </td>
+              <td class="px-3 py-3 text-right hidden md:table-cell">
+                {% if r.from_high is not None %}{{ r.from_high|floatformat:1 }}%{% else %}-{% endif %}
+              </td>
+              <td class="px-3 py-3 text-right hidden md:table-cell">{{ r.item.eps|default_if_none:"-" }}</td>
+              <td class="px-3 py-3 text-right whitespace-nowrap">
+                <a href="{% url 'watchlist-edit' r.item.id %}" class="text-emerald-700 hover:underline px-2 py-1">Edit</a>
+                <form method="post" action="{% url 'watchlist-remove' r.item.id %}" class="inline"
+                      onsubmit="return confirm('Remove {{ r.item.stock.symbol }} from the watchlist?');">
+                  {% csrf_token %}
+                  <button type="submit" class="text-red-600 hover:underline px-2 py-1">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">No stocks in your watchlist yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-slate-400 mt-3">LTP is the latest price you saved on the stock page. Click a symbol to add daily prices.</p>
+    </div>
+
+    <div class="lg:col-start-2 lg:row-start-1 lg:self-start bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
+      <h2 class="font-semibold mb-4">{% if editing %}Edit {{ editing.stock.symbol }}{% else %}Add to watchlist{% endif %}</h2>
+      <form method="post" class="grid grid-cols-2 gap-3 items-start">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="{% if field.name == 'stock' or field.name == 'notes' %}col-span-2{% endif %}">
+          <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-slate-500 mb-1">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+        <div class="col-span-2 flex gap-2 mt-1">
+          <button type="submit" class="flex-1 rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-emerald-700">{% if editing %}Update{% else %}Add{% endif %}</button>
+          {% if editing %}<a href="{% url 'watchlist' %}" class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50">Cancel</a>{% endif %}
+        </div>
+      </form>
+      <p class="text-xs text-slate-400 mt-3">The stock must exist first (add new ones in the admin). Copy the 52-week range and EPS from Merolagani or Sharesansar.</p>
+    </div>
+
+  </div>
+{% endblock %}

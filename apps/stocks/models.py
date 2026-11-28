@@ -2,6 +2,7 @@ from django.db import models
 from django.db.models import F, Q
 
 from apps.core.models import BaseModel
+from .links import live_links
 
 
 class Sector(BaseModel):
@@ -25,6 +26,10 @@ class Stock(BaseModel):
 
     def __str__(self):
         return self.symbol
+
+    @property
+    def live_links(self):
+        return live_links(self.symbol)
 
 class DailyPrice(BaseModel):
     stock = models.ForeignKey(Stock, on_delete=models.CASCADE, related_name="prices")

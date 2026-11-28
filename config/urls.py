@@ -8,4 +8,5 @@ urlpatterns = [
     path("", dashboard, name="home"),
     path("", include("apps.stocks.urls")),
     path("", include("apps.portfolio.urls")),
+    path("", include("apps.watchlist.urls")),
 ]

@@ -18,6 +18,13 @@
   </div>
 
   <div class="grid gap-6 lg:grid-cols-[7fr_3fr]">
+      <div class="flex flex-wrap items-center gap-2 mb-6">
+        <span class="text-sm text-slate-500 mr-1">Live data:</span>
+        {% for link in stock.live_links %}
+        <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">{{ link.name }} &nearr;</a>
+        {% endfor %}
+      </div>
 
     {% if prices %}
     <div id="day-panel" class="min-w-0 lg:col-start-1 bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
