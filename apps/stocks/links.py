@@ -5,6 +5,9 @@ from urllib.parse import quote
 LIVE_DATA_SITES = [
     ("Merolagani", "https://eng.merolagani.com/CompanyDetail.aspx?symbol={symbol}"),
     ("NepseAlpha", "https://nepsealpha.com/search?q={symbol}"),
+    ("Analysis Chart", "https://nepsealpha.com/trading/chart?symbol={symbol}"),
+
+
 ]
 
 
