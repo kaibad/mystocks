@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}{{ stock.symbol }} fundamentals{% endblock %}
+
+{% block content %}
+  <div class="flex flex-wrap items-baseline justify-between gap-2 mb-6">
+    <div>
+      <h1 class="text-2xl font-semibold">{{ stock.symbol }} <span class="text-slate-400 font-normal">fundamentals</span></h1>
+      <p class="text-slate-500">{{ stock.name }} &middot; {{ stock.sector }}</p>
+    </div>
+    <div class="flex gap-4 text-sm">
+      <a href="{% url 'stock-detail' stock.symbol %}" class="text-emerald-700 hover:underline">Prices &rarr;</a>
+      <a href="{% url 'watchlist' %}" class="text-emerald-700 hover:underline">Watchlist &rarr;</a>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-[7fr_3fr]">
+
+    <div class="min-w-0 lg:col-start-1 space-y-6">
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
+        <p class="text-sm text-slate-500">Next book closure</p>
+        {% if upcoming %}
+          <p class="text-2xl font-semibold mt-1">{{ upcoming.book_closure_date|date:"Y-m-d" }}
+            <span class="text-base font-normal text-slate-500">
+              {% if days_left == 0 %}today{% elif days_left == 1 %}tomorrow{% else %}in {{ days_left }} days{% endif %}
+            </span>
+          </p>
+          <p class="text-sm text-slate-600 mt-1">
+            FY {{ upcoming.fiscal_year }}: cash {{ upcoming.cash_percent|floatformat:2 }}%, bonus {{ upcoming.bonus_percent|floatformat:2 }}%
+            {% if upcoming.agm_date %}&middot; AGM {{ upcoming.agm_date|date:"Y-m-d" }}{% endif %}
+          </p>
+        {% else %}
+          <p class="text-slate-400 mt-1">No upcoming book closure recorded.</p>
+          <a href="#dividend-form"
+             onclick="setTimeout(function () { document.getElementById('id_d-book_closure_date').focus(); }, 0);"
+             class="inline-block mt-3 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+            + Add book closure date
+          </a>
+          <p class="text-xs text-slate-400 mt-2">If the fiscal year is already in the dividends table, use Edit on that row instead.</p>
+        {% endif %}
+      </div>
+
+      <div>
+        <h2 class="text-lg font-semibold mb-3">Quarterly reports</h2>
+        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500 text-left">
+              <tr>
+                <th class="px-3 py-3">Period</th>
+                <th class="px-3 py-3 text-right">Net profit</th>
+                <th class="px-3 py-3 text-right">EPS</th>
+                <th class="px-3 py-3 text-right hidden md:table-cell">Reserves</th>
+                <th class="px-3 py-3 text-right hidden md:table-cell">NPL %</th>
+                <th class="px-3 py-3"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in reports %}
+              <tr class="border-t border-slate-100 {% if editing_report and editing_report.pk == r.pk %}bg-amber-50{% endif %}">
+                <td class="px-3 py-3 font-medium whitespace-nowrap">{{ r.fiscal_year }} Q{{ r.quarter }}</td>
+                <td class="px-3 py-3 text-right">{{ r.net_profit|floatformat:"2g" }}</td>
+                <td class="px-3 py-3 text-right">{{ r.eps|default_if_none:"-" }}</td>
+                <td class="px-3 py-3 text-right hidden md:table-cell">{% if r.reserves is not None %}{{ r.reserves|floatformat:"2g" }}{% else %}-{% endif %}</td>
+                <td class="px-3 py-3 text-right hidden md:table-cell">{{ r.npl|default_if_none:"-" }}</td>
+                <td class="px-3 py-3 text-right whitespace-nowrap">
+                  <a href="{% url 'fundamentals-edit' stock.symbol 'report' r.id %}#report-form" class="text-emerald-700 hover:underline px-2 py-1">Edit</a>
+                  <form method="post" action="{% url 'fundamentals-delete' stock.symbol 'report' r.id %}" class="inline"
+                        onsubmit="return confirm('Delete {{ r.fiscal_year }} Q{{ r.quarter }}?');">
+                    {% csrf_token %}
+                    <button type="submit" class="text-red-600 hover:underline px-2 py-1">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="px-3 py-6 text-center text-slate-400">No quarterly reports yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-lg font-semibold mb-3">Dividends</h2>
+        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500 text-left">
+              <tr>
+                <th class="px-3 py-3">Fiscal year</th>
+                <th class="px-3 py-3 text-right">Cash %</th>
+                <th class="px-3 py-3 text-right">Bonus %</th>
+                <th class="px-3 py-3 text-right hidden sm:table-cell">Total %</th>
+                <th class="px-3 py-3 hidden md:table-cell">Book closure</th>
+                <th class="px-3 py-3 hidden md:table-cell">AGM</th>
+                <th class="px-3 py-3"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in dividends %}
+              <tr class="border-t border-slate-100 {% if editing_dividend and editing_dividend.pk == d.pk %}bg-amber-50{% endif %}">
+                <td class="px-3 py-3 font-medium whitespace-nowrap">{{ d.fiscal_year }}</td>
+                <td class="px-3 py-3 text-right">{{ d.cash_percent|floatformat:2 }}</td>
+                <td class="px-3 py-3 text-right">{{ d.bonus_percent|floatformat:2 }}</td>
+                <td class="px-3 py-3 text-right hidden sm:table-cell">{{ d.total_percent|floatformat:2 }}</td>
+                <td class="px-3 py-3 hidden md:table-cell whitespace-nowrap">{{ d.book_closure_date|date:"Y-m-d"|default:"-" }}</td>
+                <td class="px-3 py-3 hidden md:table-cell whitespace-nowrap">{{ d.agm_date|date:"Y-m-d"|default:"-" }}</td>
+                <td class="px-3 py-3 text-right whitespace-nowrap">
+                  <a href="{% url 'fundamentals-edit' stock.symbol 'dividend' d.id %}#dividend-form" class="text-emerald-700 hover:underline px-2 py-1">Edit</a>
+                  <form method="post" action="{% url 'fundamentals-delete' stock.symbol 'dividend' d.id %}" class="inline"
+                        onsubmit="return confirm('Delete the {{ d.fiscal_year }} dividend?');">
+                    {% csrf_token %}
+                    <button type="submit" class="text-red-600 hover:underline px-2 py-1">Delete</button>
+                  </form>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">No dividends yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-400 mt-3">Percentages are of the paid-up value per share. Phase 9 turns them into dividend per share and yield.</p>
+      </div>
+    </div>
+
+    <div class="lg:col-start-2 lg:row-start-1 space-y-6">
+
+      <div id="report-form" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 scroll-mt-4">
+        <h2 class="font-semibold mb-4">{% if editing_report %}Edit {{ editing_report.fiscal_year }} Q{{ editing_report.quarter }}{% else %}Add quarterly report{% endif %}</h2>
+        <form method="post" class="grid grid-cols-2 gap-3 items-start">
+          {% csrf_token %}
+          <input type="hidden" name="which" value="report">
+          {% for field in report_form %}
+          <div class="{% if field.name == 'net_profit' or field.name == 'reserves' %}col-span-2{% endif %}">
+            <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-slate-500 mb-1">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+            {% if field.help_text %}<p class="text-xs text-slate-400 mt-1">{{ field.help_text }}</p>{% endif %}
+          </div>
+          {% endfor %}
+          {% for error in report_form.non_field_errors %}<p class="col-span-2 text-sm text-red-600">{{ error }}</p>{% endfor %}
+          <div class="col-span-2 flex gap-2 mt-1">
+            <button type="submit" class="flex-1 rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-emerald-700">{% if editing_report %}Update{% else %}Add{% endif %}</button>
+            {% if editing_report %}<a href="{% url 'fundamentals' stock.symbol %}" class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50">Cancel</a>{% endif %}
+          </div>
+        </form>
+      </div>
+
+      <div id="dividend-form" class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 scroll-mt-4">
+        <h2 class="font-semibold mb-4">{% if editing_dividend %}Edit {{ editing_dividend.fiscal_year }} dividend{% else %}Add dividend{% endif %}</h2>
+        <form method="post" class="grid grid-cols-2 gap-3 items-start">
+          {% csrf_token %}
+          <input type="hidden" name="which" value="dividend">
+          {% for field in dividend_form %}
+          <div class="{% if field.name == 'fiscal_year' or field.name == 'book_closure_date' or field.name == 'agm_date' %}col-span-2{% endif %}">
+            <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-slate-500 mb-1">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+            {% if field.help_text %}<p class="text-xs text-slate-400 mt-1">{{ field.help_text }}</p>{% endif %}
+          </div>
+          {% endfor %}
+          {% for error in dividend_form.non_field_errors %}<p class="col-span-2 text-sm text-red-600">{{ error }}</p>{% endfor %}
+          <div class="col-span-2 flex gap-2 mt-1">
+            <button type="submit" class="flex-1 rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-emerald-700">{% if editing_dividend %}Update{% else %}Add{% endif %}</button>
+            {% if editing_dividend %}<a href="{% url 'fundamentals' stock.symbol %}" class="rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-600 hover:bg-slate-50">Cancel</a>{% endif %}
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+{% endblock %}

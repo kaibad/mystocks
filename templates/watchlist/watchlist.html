@@ -28,6 +28,9 @@
                 <a href="{% url 'stock-detail' r.item.stock.symbol %}" class="font-medium text-emerald-700 hover:underline">{{ r.item.stock.symbol }}</a>
                 <div class="text-xs text-slate-500">{{ r.item.stock.sector }}</div>
 
+                {% if r.closure %}
+                <div class="sm:hidden mt-1 text-xs text-amber-700">Book closure {{ r.closure.book_closure_date|date:"Y-m-d" }}</div>
+                {% endif %}
               </td>
               <td class="px-3 py-3 text-right">{% if r.ltp %}{{ r.ltp|floatformat:2 }}{% else %}-{% endif %}</td>
               <td class="px-3 py-3 text-right whitespace-nowrap">
@@ -55,6 +58,7 @@
                   {% endif %}
                 {% else %}-{% endif %}
               </td>
+
               <td class="px-3 py-3 text-right hidden md:table-cell">
                 {% if r.from_high is not None %}{{ r.from_high|floatformat:1 }}%{% else %}-{% endif %}
               </td>
@@ -69,7 +73,7 @@
               </td>
             </tr>
             {% empty %}
-            <tr><td colspan="7" class="px-3 py-6 text-center text-slate-400">No stocks in your watchlist yet.</td></tr>
+            <tr><td colspan="8" class="px-3 py-6 text-center text-slate-400">No stocks in your watchlist yet.</td></tr>
             {% endfor %}
           </tbody>
         </table>

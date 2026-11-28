@@ -19,11 +19,20 @@
 
   <div class="grid gap-6 lg:grid-cols-[7fr_3fr]">
       <div class="flex flex-wrap items-center gap-2 mb-6">
+          {% if closure %}
+            <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+              Book closure <strong>{{ closure.book_closure_date|date:"Y-m-d" }}</strong>
+              ({% if closure_days == 0 %}today{% elif closure_days == 1 %}tomorrow{% else %}in {{ closure_days }} days{% endif %})
+              &middot; FY {{ closure.fiscal_year }}: cash {{ closure.cash_percent|floatformat:2 }}%, bonus {{ closure.bonus_percent|floatformat:2 }}%
+              <a href="{% url 'fundamentals' stock.symbol %}" class="ml-2 underline">Details</a>
+            </div>
+          {% endif %}
         <span class="text-sm text-slate-500 mr-1">Live data:</span>
         {% for link in stock.live_links %}
         <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer"
           class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">{{ link.name }} &nearr;</a>
         {% endfor %}
+        <a href="{% url 'fundamentals' stock.symbol %}" class="rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-sm text-emerald-800 hover:bg-emerald-100">Fundamentals</a>
       </div>
 
     {% if prices %}

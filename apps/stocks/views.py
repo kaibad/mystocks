@@ -70,6 +70,13 @@ def stock_detail(request, symbol, price_id=None):
         ],
     }
 
+    today = timezone.localdate()
+    closure = (
+        stock.dividends.filter(book_closure_date__gte=today)
+        .order_by("book_closure_date")
+        .first()
+    )
+
     return render(
         request,
         "stocks/detail.html",
@@ -80,5 +87,7 @@ def stock_detail(request, symbol, price_id=None):
             "latest": prices[0] if prices else None,
             "editing": editing,
             "chart_payload": chart_payload,
+            "closure": closure,
+            "closure_days": (closure.book_closure_date - today).days if closure else None,
         },
     )
