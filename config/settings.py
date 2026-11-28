@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.portfolio",
     "apps.stocks",
+    "apps.watchlist",
 ]
 
 MIDDLEWARE = [
