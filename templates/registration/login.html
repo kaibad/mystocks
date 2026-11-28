@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+  <div class="max-w-sm mx-auto mt-6 sm:mt-12 bg-white rounded-xl border border-slate-200 p-6">
+    <h1 class="text-xl font-semibold mb-4">Log in</h1>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-slate-500 mb-1">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      {% for error in form.non_field_errors %}
+        <p class="text-sm text-red-600">{{ error }}</p>
+      {% endfor %}
+      <button type="submit" class="w-full rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-emerald-700">Log in</button>
+    </form>
+  </div>
+{% endblock %}
