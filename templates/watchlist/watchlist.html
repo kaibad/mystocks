@@ -17,7 +17,7 @@
               <th class="px-3 py-3 text-right">Target</th>
               <th class="px-3 py-3 hidden sm:table-cell">52-week range</th>
               <th class="px-3 py-3 text-right hidden md:table-cell">From high</th>
-              <th class="px-3 py-3 text-right hidden md:table-cell">EPS</th>
+              <th class="px-3 py-3 text-right hidden md:table-cell">EPS / PE</th>
               <th class="px-3 py-3"></th>
             </tr>
           </thead>
@@ -62,7 +62,10 @@
               <td class="px-3 py-3 text-right hidden md:table-cell">
                 {% if r.from_high is not None %}{{ r.from_high|floatformat:1 }}%{% else %}-{% endif %}
               </td>
-              <td class="px-3 py-3 text-right hidden md:table-cell">{{ r.item.eps|default_if_none:"-" }}</td>
+              <td class="px-3 py-3 text-right hidden md:table-cell whitespace-nowrap">
+                {% if r.eps is not None %}<div class="text-xs text-slate-500">EPS {{ r.eps|floatformat:2 }}</div>{% else %}-{% endif %}
+                {% if r.pe is not None %}<div class="text-xs text-slate-500">PE {{ r.pe|floatformat:2 }}</div>{% endif %}
+              </td>
               <td class="px-3 py-3 text-right whitespace-nowrap">
                 <a href="{% url 'watchlist-edit' r.item.id %}" class="text-emerald-700 hover:underline px-2 py-1">Edit</a>
                 <form method="post" action="{% url 'watchlist-remove' r.item.id %}" class="inline"

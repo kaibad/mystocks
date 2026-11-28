@@ -10,6 +10,8 @@ from apps.stocks.models import Stock
 from .forms import DividendForm, QuarterlyReportForm, WatchlistItemForm
 from .models import Dividend, QuarterlyReport, WatchlistItem
 
+from .metrics import calculate_metrics
+
 
 @login_required
 def watchlist(request, item_id=None):
@@ -47,6 +49,7 @@ def watchlist(request, item_id=None):
         latest = item.stock.prices.order_by("-date").first()
         ltp = latest.ltp if latest else None
         closure = upcoming.get(item.stock_id)
+        metrics = calculate_metrics(item.stock, request.user)
         row = {
             "item": item,
             "ltp": ltp,
@@ -55,6 +58,8 @@ def watchlist(request, item_id=None):
             "range_pos": None,
             "closure": closure,
             "closure_days": (closure.book_closure_date - today).days if closure else None,
+            "eps": metrics["eps"],
+            "pe": metrics["pe"],
         }
 
         if ltp is not None and item.target_buy_price:
@@ -131,6 +136,7 @@ def fundamentals(request, symbol, kind=None, obj_id=None):
             "dividend_form": dividend_form,
             "editing_report": editing_report,
             "editing_dividend": editing_dividend,
+            "m": calculate_metrics(stock, request.user),
         },
     )
 
@@ -147,3 +153,5 @@ def fundamentals_delete(request, symbol, kind, obj_id):
     obj.delete()
     messages.success(request, f"Deleted {label}.")
     return redirect("fundamentals", symbol=stock.symbol)
+
+

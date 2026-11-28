@@ -40,6 +40,77 @@
           <p class="text-xs text-slate-400 mt-2">If the fiscal year is already in the dividends table, use Edit on that row instead.</p>
         {% endif %}
       </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+          <h2 class="text-lg font-semibold">Key metrics</h2>
+          {% if m.ltp %}
+            <p class="text-xs text-slate-500">Price used: LTP {{ m.ltp|floatformat:2 }} ({{ m.ltp_date|date:"Y-m-d" }})</p>
+          {% else %}
+            <p class="text-xs text-amber-700">No price saved yet. <a href="{% url 'stock-detail' stock.symbol %}" class="underline">Add one</a>.</p>
+          {% endif %}
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+
+          <div class="rounded-lg border border-slate-200 p-3">
+            <p class="text-xs text-slate-500">PE ratio</p>
+            <p class="text-xl font-semibold mt-0.5">{% if m.pe is not None %}{{ m.pe|floatformat:2 }}{% else %}-{% endif %}</p>
+            <p class="text-xs text-slate-400 mt-0.5">{% if m.pe is not None %}LTP &divide; EPS ({{ m.ltp|floatformat:2 }} &divide; {{ m.eps|floatformat:2 }}){% else %}{{ m.notes.pe }}{% endif %}</p>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 p-3">
+            <p class="text-xs text-slate-500">PB ratio</p>
+            <p class="text-xl font-semibold mt-0.5">{% if m.pb is not None %}{{ m.pb|floatformat:2 }}{% else %}-{% endif %}</p>
+            <p class="text-xs text-slate-400 mt-0.5">{% if m.pb is not None %}LTP &divide; book value ({{ m.ltp|floatformat:2 }} &divide; {{ m.bvps|floatformat:2 }}){% else %}{{ m.notes.pb }}{% endif %}</p>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 p-3">
+            <p class="text-xs text-slate-500">EPS (annual)</p>
+            <p class="text-xl font-semibold mt-0.5">{% if m.eps is not None %}{{ m.eps|floatformat:2 }}{% else %}-{% endif %}</p>
+            <p class="text-xs text-slate-400 mt-0.5">{% if m.eps is not None %}{{ m.eps_source }}{% else %}{{ m.notes.eps }}{% endif %}</p>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 p-3">
+            <p class="text-xs text-slate-500">Book value per share</p>
+            <p class="text-xl font-semibold mt-0.5">{% if m.bvps is not None %}{{ m.bvps|floatformat:2 }}{% else %}-{% endif %}</p>
+            <p class="text-xs text-slate-400 mt-0.5">{% if m.bvps is not None %}From your watchlist{% else %}{{ m.notes.bvps }}{% endif %}</p>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 p-3">
+            <p class="text-xs text-slate-500">Dividend per share</p>
+            <p class="text-xl font-semibold mt-0.5">{% if m.dps is not None %}{{ m.dps|floatformat:2 }}{% else %}-{% endif %}</p>
+            <p class="text-xs text-slate-400 mt-0.5">
+              {% if m.dps is not None %}FY {{ m.dividend.fiscal_year }}: {{ m.dividend.cash_percent|floatformat:2 }}% of Rs {{ m.face_value|floatformat:0 }} &middot; bonus {{ m.dividend.bonus_percent|floatformat:2 }}%{% else %}{{ m.notes.dps }}{% endif %}
+            </p>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 p-3">
+            <p class="text-xs text-slate-500">Dividend yield</p>
+            <p class="text-xl font-semibold mt-0.5">{% if m.yield is not None %}{{ m.yield|floatformat:2 }}%{% else %}-{% endif %}</p>
+            <p class="text-xs text-slate-400 mt-0.5">{% if m.yield is not None %}Cash only. DPS &divide; LTP{% else %}{{ m.notes.yield }}{% endif %}</p>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 p-3">
+            <p class="text-xs text-slate-500">Payout ratio</p>
+            <p class="text-xl font-semibold mt-0.5">{% if m.payout is not None %}{{ m.payout|floatformat:1 }}%{% else %}-{% endif %}</p>
+            <p class="text-xs text-slate-400 mt-0.5">{% if m.payout is not None %}Cash DPS &divide; full-year EPS{% else %}{{ m.notes.payout }}{% endif %}</p>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 p-3">
+            <p class="text-xs text-slate-500">ROE</p>
+            <p class="text-xl font-semibold mt-0.5">{% if m.roe is not None %}{{ m.roe|floatformat:1 }}%{% else %}-{% endif %}</p>
+            <p class="text-xs text-slate-400 mt-0.5">{% if m.roe is not None %}EPS &divide; book value{% else %}{{ m.notes.roe }}{% endif %}</p>
+          </div>
+
+          <div class="rounded-lg border border-slate-200 p-3">
+            <p class="text-xs text-slate-500">Market cap</p>
+            <p class="text-xl font-semibold mt-0.5">{% if m.market_cap_arba is not None %}{{ m.market_cap_arba|floatformat:2 }} Arba{% else %}-{% endif %}</p>
+            <p class="text-xs text-slate-400 mt-0.5">{% if m.market_cap is not None %}LTP &times; listed shares{% else %}{{ m.notes.market_cap }}{% endif %}</p>
+          </div>
+
+        </div>
+        <p class="text-xs text-slate-400 mt-3">Annual EPS from a quarterly report assumes cumulative figures: EPS &times; 4 &divide; quarter number. This is an estimate until the Q4 report is out.</p>
+      </div>
 
       <div>
         <h2 class="text-lg font-semibold mb-3">Quarterly reports</h2>
@@ -48,7 +119,7 @@
             <thead class="bg-slate-50 text-slate-500 text-left">
               <tr>
                 <th class="px-3 py-3">Period</th>
-                <th class="px-3 py-3 text-right">Net profit</th>
+                <th class="px-3 py-3 text-right">Net profit (Rs. '000)</th>
                 <th class="px-3 py-3 text-right">EPS</th>
                 <th class="px-3 py-3 text-right hidden md:table-cell">Reserves</th>
                 <th class="px-3 py-3 text-right hidden md:table-cell">NPL %</th>
@@ -120,6 +191,85 @@
           </table>
         </div>
         <p class="text-xs text-slate-400 mt-3">Percentages are of the paid-up value per share. Phase 9 turns them into dividend per share and yield.</p>
+      </div>
+
+            <div>
+        <h2 class="text-lg font-semibold mb-3">How each metric is calculated</h2>
+        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-500 text-left">
+              <tr>
+                <th class="px-3 py-3">Metric</th>
+                <th class="px-3 py-3">Formula</th>
+                <th class="px-3 py-3">Example</th>
+                <th class="px-3 py-3 hidden md:table-cell">What it tells you</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-3 font-medium">EPS</td>
+                <td class="px-3 py-3">Net profit &divide; number of shares</td>
+                <td class="px-3 py-3">Rs 400,000,000 &divide; 10,000,000 = <strong>40</strong></td>
+                <td class="px-3 py-3 hidden md:table-cell">Profit earned per share.</td>
+              </tr>
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-3 font-medium">Annualized EPS</td>
+                <td class="px-3 py-3">Quarterly EPS &times; 4 &divide; quarter number</td>
+                <td class="px-3 py-3">Q2 EPS 18 &times; 4 &divide; 2 = <strong>36</strong></td>
+                <td class="px-3 py-3 hidden md:table-cell">A rough full-year estimate. Profit is not always earned evenly across the year.</td>
+              </tr>
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-3 font-medium">PE ratio</td>
+                <td class="px-3 py-3">LTP &divide; EPS</td>
+                <td class="px-3 py-3">600 &divide; 40 = <strong>15</strong></td>
+                <td class="px-3 py-3 hidden md:table-cell">Years of current earnings the price pays for. Compare with stocks of the same sector.</td>
+              </tr>
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-3 font-medium">Book value per share</td>
+                <td class="px-3 py-3">Net worth &divide; number of shares</td>
+                <td class="px-3 py-3">Rs 2,000,000,000 &divide; 10,000,000 = <strong>200</strong></td>
+                <td class="px-3 py-3 hidden md:table-cell">What each share would get if the company's net assets were shared out.</td>
+              </tr>
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-3 font-medium">PB ratio</td>
+                <td class="px-3 py-3">LTP &divide; book value per share</td>
+                <td class="px-3 py-3">600 &divide; 200 = <strong>3</strong></td>
+                <td class="px-3 py-3 hidden md:table-cell">How many times book value the market pays.</td>
+              </tr>
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-3 font-medium">Dividend per share</td>
+                <td class="px-3 py-3">Cash dividend % &times; face value &divide; 100</td>
+                <td class="px-3 py-3">20% &times; Rs 100 = <strong>Rs 20</strong></td>
+                <td class="px-3 py-3 hidden md:table-cell">Cash paid per share. Bonus shares are extra shares: 10% bonus gives 10 more shares per 100 held.</td>
+              </tr>
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-3 font-medium">Dividend yield</td>
+                <td class="px-3 py-3">Dividend per share &divide; LTP &times; 100</td>
+                <td class="px-3 py-3">20 &divide; 600 &times; 100 = <strong>3.33%</strong></td>
+                <td class="px-3 py-3 hidden md:table-cell">Cash return at today's price. Bonus shares are not counted.</td>
+              </tr>
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-3 font-medium">Payout ratio</td>
+                <td class="px-3 py-3">Dividend per share &divide; full-year EPS &times; 100</td>
+                <td class="px-3 py-3">20 &divide; 40 &times; 100 = <strong>50%</strong></td>
+                <td class="px-3 py-3 hidden md:table-cell">How much of the profit is paid as cash dividend.</td>
+              </tr>
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-3 font-medium">ROE</td>
+                <td class="px-3 py-3">Net profit &divide; equity &times; 100 (same as EPS &divide; book value)</td>
+                <td class="px-3 py-3">40 &divide; 200 &times; 100 = <strong>20%</strong></td>
+                <td class="px-3 py-3 hidden md:table-cell">Profit earned on the shareholders' money.</td>
+              </tr>
+              <tr class="border-t border-slate-100">
+                <td class="px-3 py-3 font-medium">Market cap</td>
+                <td class="px-3 py-3">LTP &times; listed shares</td>
+                <td class="px-3 py-3">600 &times; 10,000,000 = Rs 6,000,000,000 (<strong>6 Arba</strong>)</td>
+                <td class="px-3 py-3 hidden md:table-cell">The market's total value of the company.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-slate-400 mt-3">Example figures are made up for illustration. No single ratio says "buy" or "sell": compare within a sector and over several years.</p>
       </div>
     </div>
 
